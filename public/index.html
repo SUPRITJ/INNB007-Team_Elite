@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShadowGuard | AI Cyber Security</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="particles-js" aria-hidden="true"></div>
+
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fa-solid fa-shield-halved"></i> ShadowGuard
+        </div>
+        
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">About Us</a></li>
+            <li><a href="#scan">Scan File</a></li>
+            <li><a href="#analytics">Analytics</a></li>
+            <li><a href="#notifications">Notifications <span id="notif-badge" class="badge">0</span></a></li>
+            <li><a href="#howtouse">How TO Use</a></li>
+        </ul>
+
+        <div class="nav-actions">
+            <button id="theme-toggle" class="icon-btn" title="Switch Theme">
+                <i class="fa-solid fa-sun"></i>
+            </button>
+            <div class="hamburger" id="hamburger">
+                <i class="fa-solid fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <h1>ShadowGuard</h1>
+            <h2>AI-Powered Malicious File Detector</h2>
+            <p>Secure your digital assets with next-gen heuristic analysis. Detect malware in images, videos, and folders instantly.</p>
+            <a href="#scan" class="btn glow-btn">Start Scanning</a>
+        </div>
+        
+        <div id="chat-widget" aria-hidden="false">
+            <button id="chat-toggle" aria-label="Open chat">
+                <i class="fa-solid fa-robot"></i>
+            </button>
+
+            <div id="chat-panel" role="dialog" aria-label="AI Chatbot">
+                <div class="chat-header">
+                    <span>AI Chat</span>
+                    <div class="chat-actions">
+                        <button id="chat-settings" title="Settings"><i class="fa-solid fa-gear"></i></button>
+                        <button id="chat-close" title="Close"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                </div>
+
+                <div id="chat-messages" class="chat-messages" aria-live="polite">
+                    </div>
+
+                <form id="chat-form" class="chat-form">
+                    <input id="chat-input" type="text" placeholder="Ask the AI..." autocomplete="off" required />
+                    <button type="submit" class="btn outline-btn small">Send</button>
+                </form>
+
+                <div id="chat-footer" class="chat-footer">
+                    <small>Provider: <span id="chat-provider">HuggingFace (Placeholder)</span></small>
+                </div>
+                
+                <div id="chat-settings-panel" class="chat-settings">
+                    <h4>Chat Settings</h4>
+                    <label for="hf-key">Hugging Face API Key</label>
+                    <input id="hf-key" type="password" placeholder="Paste your Hugging Face token (hf_...)" />
+                    <label for="hf-model">Model (Hugging Face)</label>
+                    <input id="hf-model" type="text" placeholder="facebook/blenderbot-400M-distill" />
+                    <p class="muted">Examples: <code>facebook/blenderbot-400M-distill</code>, <code>microsoft/DialoGPT-medium</code>, <code>google/flan-t5-small</code>.</p>
+                    <p class="muted">Get a free token at <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener">Hugging Face</a>.</p>
+                    <div class="settings-actions">
+                        <button id="save-key" class="btn glow-btn small">Save Key</button>
+                        <button id="clear-key" class="btn outline-btn small">Clear Key</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <section id="about" class="section">
+        <h2 class="section-title">Why ShadowGuard?</h2>
+        <div class="card-container">
+            <div class="card">
+                <i class="fa-solid fa-eye"></i>
+                <h3>Deep Vision</h3>
+                <p>AI that analyzes steganography and hidden code in images and audio files.</p>
+            </div>
+            <div class="card">
+                <i class="fa-solid fa-bolt"></i>
+                <h3>Real-Time</h3>
+                <p>Microsecond processing for immediate threat detection and zero-day protection.</p>
+            </div>
+            <div class="card">
+                <i class="fa-solid fa-lock"></i>
+                <h3>Zero Trust</h3>
+                <p>We assume nothing is safe until verified by our engine, protecting every endpoint.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="scan" class="section">
+        <h2 class="section-title">System Scan - Steganography Detection</h2>
+        <div class="scan-container">
+            <div class="upload-area" id="drop-area">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <p>Drag & Drop image files here</p>
+                <p style="font-size: 0.9rem; opacity: 0.7;">Supported: JPG, PNG, BMP, TIFF, WebP, GIF</p>
+                <input type="file" id="fileInput" multiple hidden accept="image/jpeg,image/png,image/bmp,image/tiff,image/webp,image/gif">
+                <button class="btn outline-btn" onclick="document.getElementById('fileInput').click()">Browse Files</button>
+            </div>
+
+            <div class="scan-controls">
+                <button id="scanBtn" class="btn glow-btn">🔍 Scan Now</button>
+            </div>
+
+            <div class="scan-status" id="scanStatus">
+                <p id="statusText">Initializing AI Core...</p>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="progressBar"></div>
+                </div>
+            </div>
+
+            <div class="result-card" id="resultCard">
+                <div id="resultIcon"></div>
+                <h3 id="resultTitle"></h3>
+                <p id="resultDesc"></p>
+            </div>
+
+            <!-- 4 Parameters Analysis Display -->
+            <div id="parametersSection" class="parameters-section">
+                <h3 class="parameters-title">Steganography Detection Analysis</h3>
+                
+                <div class="parameters-grid">
+                    <!-- Parameter 1: Entropy -->
+                    <div class="parameter-card">
+                        <div class="parameter-icon">🌪️</div>
+                        <h4>Entropy & Chaos</h4>
+                        <p class="parameter-subtitle">LSB Randomness</p>
+                        <div class="parameter-value" id="entropyValue">-</div>
+                        <div class="parameter-bar">
+                            <div class="parameter-fill" id="entropyBar">
+                                <span class="bar-label" id="entropyLabel">0%</span>
+                            </div>
+                        </div>
+                        <p class="parameter-desc">Random distribution in least significant bit layer</p>
+                    </div>
+
+                    <!-- Parameter 2: Autocorrelation -->
+                    <div class="parameter-card">
+                        <div class="parameter-icon">🔗</div>
+                        <h4>LSB Autocorrelation</h4>
+                        <p class="parameter-subtitle">Connectivity Pattern</p>
+                        <div class="parameter-value" id="correlationValue">-</div>
+                        <div class="parameter-bar">
+                            <div class="parameter-fill" id="correlationBar">
+                                <span class="bar-label" id="correlationLabel">0</span>
+                            </div>
+                        </div>
+                        <p class="parameter-desc">Pixel-to-pixel connectivity and correlation analysis</p>
+                    </div>
+
+                    <!-- Parameter 3: Edge Density -->
+                    <div class="parameter-card">
+                        <div class="parameter-icon">📊</div>
+                        <h4>Edge Density</h4>
+                        <p class="parameter-subtitle">Image Complexity</p>
+                        <div class="parameter-value" id="edgeValue">-</div>
+                        <div class="parameter-bar">
+                            <div class="parameter-fill" id="edgeBar">
+                                <span class="bar-label" id="edgeLabel">0%</span>
+                            </div>
+                        </div>
+                        <p class="parameter-desc">Canny edge detection revealing image structure</p>
+                    </div>
+
+                    <!-- Parameter 4: RS Analysis -->
+                    <div class="parameter-card">
+                        <div class="parameter-icon">📈</div>
+                        <h4>RS Analysis</h4>
+                        <p class="parameter-subtitle">Statistical Test</p>
+                        <div class="parameter-value" id="rsValue">-</div>
+                        <div class="parameter-bar">
+                            <div class="parameter-fill" id="rsBar">
+                                <span class="bar-label" id="rsLabel">0</span>
+                            </div>
+                        </div>
+                        <p class="parameter-desc">Regular and Singular analysis for stego detection</p>
+                    </div>
+                </div>
+
+                <!-- Combined Parameter Graph -->
+                <div class="parameter-graph-card">
+                    <h4>Parameter Comparison Graph</h4>
+                    <canvas id="parameterGraph"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="analytics">
+        <div class="analytics-container">
+
+            <h2 class="title">System Analytics Dashboard</h2>
+
+            <div class="stats-row">
+                <div class="stat-card safe">
+                    <h3>Safe Files</h3>
+                    <span id="safeCount">0</span>
+                </div>
+
+                <div class="stat-card danger">
+                    <h3>Malware Detected</h3>
+                    <span id="malwareCount">0</span>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Total Scans</h3>
+                    <span id="totalScans">0</span>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h3>Threat Activity Graph</h3>
+                <canvas id="threatGraph"></canvas>
+            </div>
+
+            <div class="progress-section">
+                <h3>Current Scan Status</h3>
+
+                <div class="progress-bar">
+                    <div id="scanProgress"></div>
+                </div>
+
+                <p id="analyticsScanStatus">Waiting for scan...</p>
+            </div>
+
+            <div class="alert-section">
+                <h3>Alerts</h3>
+                <ul id="alertList"></ul>
+            </div>
+
+        </div>
+    </section>
+    <section id="notifications" class="section">
+        <h2 class="section-title">Scan History</h2>
+        <div class="history-container">
+            <div class="history-header">
+                <span>File Name</span>
+                <span>Status</span>
+                <span>Time</span>
+            </div>
+            <ul id="historyList" class="history-list">
+                <li class="empty-msg">No scan history available.</li>
+            </ul>
+            <button id="clearHistory" class="btn outline-btn small">Clear History</button>
+        </div>
+    </section>
+
+    <section id="howtouse" class="section">
+        <h2 class="section-title">How to Use ShadowGuard</h2>
+        <div class="howtouse-container">
+            <div class="video-player-card">
+                <h3>Tutorial Video</h3>
+                <div class="video-wrapper">
+                    <video id="tutorialVideo" 
+                           class="tutorial-video"
+                           controls
+                           preload="metadata">
+                        Your browser does not support the video tag.
+                    </video>
+                    <div class="video-placeholder" id="videoPlaceholder">
+                        <i class="fa-solid fa-video"></i>
+                        <p>Loading tutorial video...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="steps-container">
+                <h3>Step-by-Step Guide</h3>
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h4>Upload or Drag & Drop</h4>
+                        <p>Navigate to the Scan File section and either drag & drop image files or click Browse Files.</p>
+                    </div>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h4>Select Images</h4>
+                        <p>Choose one or multiple image files (JPG, PNG, BMP, TIFF, WebP, GIF) to scan.</p>
+                    </div>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h4>Click Scan Now</h4>
+                        <p>Press the "Scan Now" button to analyze files using our detect_steg.py engine.</p>
+                    </div>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h4>Review Results</h4>
+                        <p>Check the detection results showing 4 parameters: Entropy, Autocorrelation, Edge Density, and RS Analysis.</p>
+                    </div>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-number">5</div>
+                    <div class="step-content">
+                        <h4>View History & Analytics</h4>
+                        <p>See all scan history and analytics dashboard for threat tracking over time.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-content">
+           <p>&copy; 2025 ShadowGuard. S.O.C. | Secure Operations Center Status: Online. Threat Level: Guarded.</p> 
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.3.0/dist/chart.umd.min.js"></script>
+    <!-- transformers.js for in-browser generation (free local model) -->
+    <script type="module">
+        // Load the transformers ESM build and expose a global for the non-module app script.
+        (async () => {
+            try {
+                const mod = await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.1.1/dist/transformers.min.js');
+                // attach to window so legacy scripts can access it (both lowercase and uppercase)
+                window.transformers = mod;
+                window.Transformers = mod;
+            } catch (err) {
+                console.warn('Failed to load transformers ESM module:', err);
+            }
+        })();
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Shadow Guard</title>
+    <style>
+        :root{ --brand-1: #0b63d6; --brand-2: #0ea5e9; --surface: rgba(255,255,255,0.96); }
+        body {
+            background-color: #050505; /* match index.html dark background */
+            font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
+            margin: 0; min-height: 100vh; display: flex;
+            justify-content: center; align-items: center; color: #e0e0e0;
+        }
+        .login-container {
+            background: var(--surface); padding: 36px 32px; border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(2,6,23,0.45); width: 380px;
+            display: flex; flex-direction: column; align-items: center;
+            position: relative; z-index: 1; /* sit above particles */
+        }
+        h2 { color: var(--brand-1); margin-bottom: 20px; }
+        input {
+            width: 100%; padding: 12px; margin-bottom: 12px;
+            border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box;
+        }
+        button {
+            width: 100%; padding: 12px; background: linear-gradient(90deg, var(--brand-1), var(--brand-2));
+            color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;
+        }
+        button:hover { opacity: 0.9; }
+        .error-message { color: red; background: #ffe6e6; padding: 8px; border-radius: 4px; display: none; margin-bottom: 10px; width: 100%; text-align: center; }
+        .link { margin-top: 15px; color: var(--brand-1); cursor: pointer; text-decoration: underline; }
+        /* Particles container styling for this page (matches global site) */
+        #particles-js { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+        #signupForm { display: none; }
+    </style>
+</head>
+<body>
+
+    <!-- Particles background container (matches index.html) -->
+    <div id="particles-js" aria-hidden="true"></div>
+
+    <div class="login-container">
+        <h2 id="formTitle">Login</h2>
+        <div id="errorMsg" class="error-message"></div>
+
+        <form id="loginForm" onsubmit="handleLogin(event)">
+            <input type="email" id="loginEmail" placeholder="Email" required>
+            <input type="password" id="loginPassword" placeholder="Password" required>
+            <button type="submit">Login</button>
+        </form>
+
+        <form id="signupForm" onsubmit="handleSignup(event)">
+            <input type="text" id="signupUsername" placeholder="Full Name" required>
+            <input type="email" id="signupEmail" placeholder="Email" required>
+            <input type="password" id="signupPass" placeholder="Password" required>
+            <input type="password" id="signupConfirm" placeholder="Confirm Password" required>
+            <button type="submit">Sign Up</button>
+        </form>
+
+        <div class="link" id="toggleLink" onclick="toggleForms()">Don't have an account? Sign Up</div>
+    </div>
+
+    <script>
+        // Toggle between Login and Signup
+        let isLogin = true;
+        function toggleForms() {
+            isLogin = !isLogin;
+            document.getElementById('loginForm').style.display = isLogin ? 'block' : 'none';
+            document.getElementById('signupForm').style.display = isLogin ? 'none' : 'block';
+            document.getElementById('formTitle').innerText = isLogin ? 'Login' : 'Sign Up';
+            document.getElementById('toggleLink').innerText = isLogin ? "Don't have an account? Sign Up" : "Already have an account? Login";
+            document.getElementById('errorMsg').style.display = 'none';
+        }
+
+        // Handle Signup
+        async function handleSignup(e) {
+            e.preventDefault();
+            const username = document.getElementById('signupUsername').value;
+            const email = document.getElementById('signupEmail').value;
+            const psw = document.getElementById('signupPass').value;
+            const cpass = document.getElementById('signupConfirm').value;
+
+            const params = new URLSearchParams();
+            params.append('username', username);
+            params.append('email', email);
+            params.append('psw', psw);
+            params.append('cpass', cpass);
+
+            try {
+                const res = await fetch('http://localhost:3000/RegistrationValidation', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: params
+                });
+                const text = await res.text();
+                
+                if (res.ok) {
+                    alert('Signup Successful! Please Login.');
+                    toggleForms(); // Switch to login view
+                } else {
+                    showError(text);
+                }
+            } catch (err) {
+                showError('Server not reachable');
+            }
+        }
+
+        // Handle Login
+        async function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            // We use URLSearchParams to send data cleanly as form-urlencoded
+            const params = new URLSearchParams();
+            params.append('email', email);
+            params.append('password', password);
+
+            try {
+                const res = await fetch('http://localhost:3000/LoginValidation', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: params
+                });
+
+                    if (res.ok) {
+                        const data = await res.json();
+                        // Store user info in localStorage
+                        localStorage.setItem('loggedInUser', email);
+                        localStorage.setItem('sg_user', JSON.stringify(data.user));
+                        // Show a brief toast, then redirect to the homepage
+                        showToast('Login successful');
+                        setTimeout(() => { window.location.href = 'index.html'; }, 800);
+                } else {
+                    const data = await res.json();
+                    showError(data.error || 'Login failed');
+                }
+            } catch (err) {
+                // Backend unreachable: fallback to offline flow — store user locally and redirect
+                showError('Server not reachable — proceeding offline');
+                try { localStorage.setItem('loggedInUser', email); } catch(e){}
+                showToast('Offline mode: redirecting');
+                setTimeout(() => { window.location.href = 'index.html'; }, 900);
+            }
+        }
+
+        function showError(msg) {
+            const el = document.getElementById('errorMsg');
+            el.innerText = msg;
+            el.style.display = 'block';
+        }
+
+        // Small transient toast used for success/info messages
+        function showToast(message) {
+            const t = document.createElement('div');
+            t.innerText = message;
+            Object.assign(t.style, {
+                position: 'fixed', right: '18px', top: '18px', background: 'rgba(0,0,0,0.78)',
+                color: 'white', padding: '10px 14px', borderRadius: '8px', zIndex: 9999,
+                fontFamily: 'Segoe UI, Roboto, Arial', boxShadow: '0 6px 20px rgba(2,6,23,0.3)'
+            });
+            document.body.appendChild(t);
+            setTimeout(() => { t.style.transition = 'opacity 300ms'; t.style.opacity = '0'; }, 900);
+            setTimeout(() => { if (t.parentNode) t.parentNode.removeChild(t); }, 1200);
+        }
+
+        // Initialize particles.js background
+        if (typeof particlesJS !== 'undefined') {
+            particlesJS("particles-js", {
+                particles: {
+                    number: { value: 80, density: { enable: true, value_area: 900 } },
+                    color: { value: "#38bdf8" },
+                    size: { value: 3.5, random: true },
+                    line_linked: {
+                        enable: true,
+                        distance: 150,
+                        color: "#60a5fa",
+                        opacity: 0.4,
+                        width: 1.2
+                    },
+                    move: { enable: true, speed: 2.2 }
+                },
+                interactivity: {
+                    detect_on: "window",
+                    events: {
+                        onhover: { enable: true, mode: "grab" },
+                        onclick: { enable: true, mode: "repulse" }
+                    },
+                    modes: {
+                        grab: { distance: 180, line_linked: { opacity: 0.8 } },
+                        repulse: { distance: 140, duration: 0.4 }
+                    }
+                },
+                retina_detect: true
+            });
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+</body>
+</html>
